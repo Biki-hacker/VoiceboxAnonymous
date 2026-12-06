@@ -7,10 +7,17 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 .env
+.env.*
+!.env*.example
 node_modules
 dist
 dist-ssr
 *.local
+coverage
+playwright-report
+test-results
+supabase/.branches
+supabase/.temp
 
 # Editor directories and files
 .vscode/*

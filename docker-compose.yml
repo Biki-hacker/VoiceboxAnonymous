@@ -1,0 +1,44 @@
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: voicebox-mongo-local
+    restart: "no"
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - voicebox_mongo_data:/data/db
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mongosh",
+          "--quiet",
+          "--eval",
+          "try { rs.status().ok ? 1 : 0 } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] }).ok }"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: voicebox-mailpit-local
+    restart: "no"
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    environment:
+      MP_DATA_FILE: /data/mailpit.db
+    volumes:
+      - voicebox_mailpit_data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8025/api/v1/info"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  voicebox_mongo_data:
+  voicebox_mailpit_data:
